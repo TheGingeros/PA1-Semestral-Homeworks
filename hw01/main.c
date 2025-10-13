@@ -67,6 +67,9 @@ int main()
 
     // Calculate distance of the two centers
     double distance = distanceCircles(&circle1, &circle2);
+    double overlap = calculateOverlap(&circle1, &circle2, &distance);
+    const double absTol = 1e-9;
+    double epsilon = fmax(absTol, fmax(fabs(distance), fabs(circle1.radius - circle2.radius)));
 
     // Circles don't overlap
     if(distance > circle1.radius + circle2.radius)
@@ -77,10 +80,9 @@ int main()
         printf("Vnejsi dotyk, zadny prekryv.\n");
 
     // Cases where there is overlap of the two cirles
-    double overlap = calculateOverlap(&circle1, &circle2, &distance);
 
     // Same center
-    if (distance == 0 && circle1.radius == circle2.radius)
+    else if (distance == 0 && circle1.radius == circle2.radius)
         printf("Kruznice splyvaji, prekryv: %lf\n", overlap);
 
     // Circles touch internally
@@ -102,7 +104,7 @@ int main()
     }
 
     // Circles overlap at two points
-    else if(abs(circle1.radius - circle2.radius) < distance && distance < (circle1.radius + circle2.radius))
+    else if(fabs(circle1.radius - circle2.radius) < distance && distance < (circle1.radius + circle2.radius))
         printf("Kruznice se protinaji, prekryv: %lf\n", overlap);
 
     return 0;
