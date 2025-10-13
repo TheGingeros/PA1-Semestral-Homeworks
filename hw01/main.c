@@ -69,12 +69,10 @@ int main()
     double distance = distanceCircles(&circle1, &circle2);
 
     // Circles don't overlap
-    // kružnice leží zcela mimo sebe
     if(distance > circle1.radius + circle2.radius)
         printf("Kruznice lezi vne sebe, zadny prekryv.\n");
 
     // Circles overlap only at one point
-    // kružnice se dotýkají zvenku
     else if(distance == circle1.radius + circle2.radius)
         printf("Vnejsi dotyk, zadny prekryv.\n");
 
@@ -82,12 +80,10 @@ int main()
     double overlap = calculateOverlap(&circle1, &circle2, &distance);
 
     // Same center
-    // kružnice splývající
     if (distance == 0 && circle1.radius == circle2.radius)
         printf("Kruznice splyvaji, prekryv: %lf\n", overlap);
 
     // Circles touch internally
-    // jedna kružnice se zevnitř dotýká druhé
     else if(distance == fabs(circle1.radius - circle2.radius))
     {
         if(circle1.radius > circle2.radius)
@@ -97,7 +93,6 @@ int main()
     }
 
     // One circle is completly inside the other
-    // jedna kružnice leží zcela uvnitř druhé
     else if(distance < fabs(circle1.radius - circle2.radius))
     {
         if(circle1.radius > circle2.radius)
@@ -107,7 +102,6 @@ int main()
     }
 
     // Circles overlap at two points
-    // kružnice se protínají
     else if(abs(circle1.radius - circle2.radius) < distance && distance < (circle1.radius + circle2.radius))
         printf("Kruznice se protinaji, prekryv: %lf\n", overlap);
 
