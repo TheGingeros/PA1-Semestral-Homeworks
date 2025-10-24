@@ -11,6 +11,12 @@ int main()
     }
 
     printf("Vzdalenost:\n");
-    
+    char mode;
+    int goalLen;
+    if(scanf(" %c %d", &mode, &goalLen) != 2 || goalLen < 0 || (mode != '+' && mode != '-'))
+    {
+        printf("Nespravny vstup.\n");
+        return 0;
+    }
     return 0;
 }
