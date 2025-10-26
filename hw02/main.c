@@ -26,10 +26,11 @@ void findSolution(int a, int b, int c, char mode)
     int solutions = 0;
 
     // Only loop until c/a since anything higher makes a*x > c
-    for(int x = 0; x < c/a; x++)
+    for(int x = 0; x < c/a +1; x++)
     {
         int delta = c - (a*x);
-        if(delta >= 0 && delta % b == 0)
+        // printf("Delta: %d\n", delta);
+        if(delta >= 0 && (delta % b == 0 || delta == 0))
         {
             if(mode == '+')
                 printf("= %d * %d + %d * %d\n", a, x, b, delta/b);
