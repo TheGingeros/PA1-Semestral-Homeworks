@@ -30,8 +30,11 @@ void findSolution(int a, int b, int c, char mode)
     {
         int delta = c - (a*x);
         // printf("Delta: %d\n", delta);
+
+        // If c - a*x is positive or zero and also divisible by b
         if(delta >= 0 && (delta % b == 0 || delta == 0))
         {
+            // Print the combination if the mode is print
             if(mode == '+')
                 printf("= %d * %d + %d * %d\n", a, x, b, delta/b);
             solutions++;
@@ -48,6 +51,7 @@ int main()
 {
     int len1, len2, goalLen;
     char mode;
+    
     if(!readInput(&len1, &len2, &mode, &goalLen))
         return 0;
 
