@@ -25,6 +25,17 @@ bool  equalDate ( TDATE a,
 }
 #endif /* __PROGTEST__ */
 
+bool validDate(TDATE date)
+{
+  unsigned short daysInMonth = countDaysMonth(date);
+
+  return date.m_Year >= 1900 
+  && date.m_Month >= 1 
+  && date.m_Month <= 12
+  && date.m_Day >= 1
+  && date.m_Day <= daysInMonth;
+}
+
 bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
 {
   /* todo */
