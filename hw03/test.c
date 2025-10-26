@@ -77,26 +77,43 @@ bool isAfter(TDATE a, TDATE b)
   return false;
 }
 
+// Function to calculate days since an epoch - 1/1/1990
+int dateToDays(TDATE date) {
+    if (date.m_Month < 3) {
+        date.m_Year--;
+        date.m_Month += 12;
+    }
+    return 365 * date.m_Year + date.m_Year / 4 - date.m_Year / 100 + date.m_Year / 400 + (153 * date.m_Month - 457) / 5 + date.m_Day - 306;
+}
+
 bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
 {
   // If either from or to is invalid or from is later than to, return false
   if(!validDate(from) || !validDate(to) || isAfter(from, to))
     return false;
+  return true;
 }
 
 bool prevFriday13 ( TDATE * date )
 {
   /* todo */
+  return true;
 }
 
 bool nextFriday13 ( TDATE * date )
 {
   /* todo */
+  return true;
 }
 
 #ifndef __PROGTEST__
 int main ()
 {
+  assert(isAfter(makeDate(1900, 1, 2), makeDate(1900, 1 ,1)));
+  assert(dateToDays(makeDate(1900, 1, 2)) > dateToDays(makeDate(1900, 1, 1)));
+
+  printf("Custom tests passed!.\n");
+  printf("====================\n");
   long long int cnt;
   TDATE x;
    assert ( countFriday13 ( makeDate ( 1900,  1,  1 ), makeDate ( 2025,  5,  1 ), &cnt )
