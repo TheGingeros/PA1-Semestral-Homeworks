@@ -25,6 +25,28 @@ bool  equalDate ( TDATE a,
 }
 #endif /* __PROGTEST__ */
 
+// Returns number of days in a given month and year
+// Returns -1 if given month is invalid
+int countDaysMonth(TDATE date)
+{
+  bool isLeap = (date.m_Year % 4000 != 0) 
+  && ((date.m_Year % 400 == 0) || ((date.m_Year % 4 == 0) 
+  && (date.m_Year % 100 != 0)));
+
+  switch (date.m_Month)
+    {
+        case 1: case 3: case 5: case 7: case 8: case 10: case 12:
+            return 31;
+        case 4: case 6: case 9: case 11:
+            return 30;
+        case 2:
+            return isLeap ? 29 : 28;
+        default:
+            return -1;
+    }
+}
+
+// Function to validate a given month
 bool validDate(TDATE date)
 {
   unsigned short daysInMonth = countDaysMonth(date);
@@ -36,9 +58,30 @@ bool validDate(TDATE date)
   && date.m_Day <= daysInMonth;
 }
 
+// Returns true, if date A is after date B
+bool isAfter(TDATE a, TDATE b)
+{
+  if (a.m_Year > b.m_Year)
+    return true;
+  if (a.m_Year < b.m_Year)
+    return false;
+    // years are equal
+  if (a.m_Month > b.m_Month)
+    return true;
+  if (a.m_Month < b.m_Month)
+    return false;
+  // months are equal
+  if (a.m_Day > b.m_Day)
+      return true;
+  // days are equal or before
+  return false;
+}
+
 bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
 {
-  /* todo */
+  // If either from or to is invalid or from is later than to, return false
+  if(!validDate(from) || !validDate(to) || isAfter(from, to))
+    return false;
 }
 
 bool prevFriday13 ( TDATE * date )
