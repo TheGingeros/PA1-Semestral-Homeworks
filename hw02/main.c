@@ -30,8 +30,8 @@ void findSolution(int a, int b, int c)
     // Only loop until c/a since anything higher makes a*x > c
     for(int x = 0; x < c/a; x++)
     {
-        int temp = c - (a*x);
-        if(temp >= 0 && temp % b == 0)
+        int delta = c - (a*x);
+        if(delta >= 0 && delta % b == 0)
             solutions++;
     }
 
