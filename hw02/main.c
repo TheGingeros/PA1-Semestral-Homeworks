@@ -20,12 +20,38 @@ bool readInput(int * len1, int * len2, char * mode, int * goalLen)
     return true;      
 }
 
+void findSolutionPrint(int a, int b, int c)
+{}
+// Finding solution for a*x + b*y = c
+void findSolution(int a, int b, int c)
+{
+    int solutions = 0;
+
+    // Only loop until c/a since anything higher makes a*x > c
+    for(int x = 0; x < c/a; x++)
+    {
+        int temp = c - (a*x);
+        if(temp >= 0 && temp % b == 0)
+            solutions++;
+    }
+
+    if(solutions == 0)
+        printf("Reseni neexistuje.\n");
+    else
+        printf("Celkem variant: %d\n", solutions);
+}
+
 int main()
 {
     int len1, len2, goalLen;
     char mode;
     if(!readInput(&len1, &len2, &mode, &goalLen))
         return 0;
+
+    if(mode == '+')
+        findSolutionPrint(len1, len2, goalLen);
+    else
+        findSolution(len1, len2, goalLen);
 
     return 0;
 }
