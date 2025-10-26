@@ -1,0 +1,121 @@
+#ifndef __PROGTEST__
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include <stdbool.h>
+typedef struct TDate
+{
+  unsigned       m_Year;
+  unsigned short m_Month;
+  unsigned short m_Day;
+} TDATE;
+TDATE makeDate ( unsigned       y,
+                 unsigned short m,
+                 unsigned short d )
+{
+  TDATE res = { y, m, d };
+  return res;
+}
+bool  equalDate ( TDATE a,
+                  TDATE b )
+{
+  return a . m_Year == b . m_Year
+         && a . m_Month == b . m_Month
+         && a . m_Day == b . m_Day;
+}
+#endif /* __PROGTEST__ */
+
+bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
+{
+  /* todo */
+}
+
+bool prevFriday13 ( TDATE * date )
+{
+  /* todo */
+}
+
+bool nextFriday13 ( TDATE * date )
+{
+  /* todo */
+}
+
+#ifndef __PROGTEST__
+int main ()
+{
+  long long int cnt;
+  TDATE x;
+   assert ( countFriday13 ( makeDate ( 1900,  1,  1 ), makeDate ( 2025,  5,  1 ), &cnt )
+            && cnt == 215LL );
+   assert ( countFriday13 ( makeDate ( 1900,  1,  1 ), makeDate ( 2025,  6,  1 ), &cnt )
+            && cnt == 215LL );
+   assert ( countFriday13 ( makeDate ( 1900,  1,  1 ), makeDate ( 2025,  5, 13 ), &cnt )
+            && cnt == 215LL );
+   assert ( countFriday13 ( makeDate ( 1900,  1,  1 ), makeDate ( 2025,  6, 13 ), &cnt )
+            && cnt == 216LL );
+   assert ( countFriday13 ( makeDate ( 1904,  1,  1 ), makeDate ( 2025,  5,  1 ), &cnt )
+            && cnt == 207LL );
+   assert ( countFriday13 ( makeDate ( 1904,  1,  1 ), makeDate ( 2025,  6,  1 ), &cnt )
+            && cnt == 207LL );
+   assert ( countFriday13 ( makeDate ( 1904,  1,  1 ), makeDate ( 2025,  5, 13 ), &cnt )
+            && cnt == 207LL );
+   assert ( countFriday13 ( makeDate ( 1904,  1,  1 ), makeDate ( 2025,  6, 13 ), &cnt )
+            && cnt == 208LL );
+   assert ( countFriday13 ( makeDate ( 1905,  2, 13 ), makeDate ( 2025,  5,  1 ), &cnt )
+            && cnt == 205LL );
+   assert ( countFriday13 ( makeDate ( 1905,  2, 13 ), makeDate ( 2025,  6,  1 ), &cnt )
+            && cnt == 205LL );
+   assert ( countFriday13 ( makeDate ( 1905,  2, 13 ), makeDate ( 2025,  5, 13 ), &cnt )
+            && cnt == 205LL );
+   assert ( countFriday13 ( makeDate ( 1905,  2, 13 ), makeDate ( 2025,  6, 13 ), &cnt )
+            && cnt == 206LL );
+   assert ( countFriday13 ( makeDate ( 1905,  1, 13 ), makeDate ( 2025,  5,  1 ), &cnt )
+            && cnt == 206LL );
+   assert ( countFriday13 ( makeDate ( 1905,  1, 13 ), makeDate ( 2025,  6,  1 ), &cnt )
+            && cnt == 206LL );
+   assert ( countFriday13 ( makeDate ( 1905,  1, 13 ), makeDate ( 2025,  5, 13 ), &cnt )
+            && cnt == 206LL );
+   assert ( countFriday13 ( makeDate ( 1905,  1, 13 ), makeDate ( 2025,  6, 13 ), &cnt )
+            && cnt == 207LL );
+   assert ( countFriday13 ( makeDate ( 2025,  5, 13 ), makeDate ( 2025,  5, 13 ), &cnt )
+            && cnt == 0LL );
+   assert ( countFriday13 ( makeDate ( 2025,  6, 13 ), makeDate ( 2025,  6, 13 ), &cnt )
+            && cnt == 1LL );
+   assert ( ! countFriday13 ( makeDate ( 2025, 11,  1 ), makeDate ( 2025, 10,  1 ), &cnt ) );
+   assert ( ! countFriday13 ( makeDate ( 2025, 10, 32 ), makeDate ( 2025, 11, 10 ), &cnt ) );
+   assert ( ! countFriday13 ( makeDate ( 2090,  2, 29 ), makeDate ( 2090,  2, 29 ), &cnt ) );
+   assert ( countFriday13 ( makeDate ( 2096,  2, 29 ), makeDate ( 2096,  2, 29 ), &cnt )
+            && cnt == 0LL );
+   assert ( ! countFriday13 ( makeDate ( 2100,  2, 29 ), makeDate ( 2100,  2, 29 ), &cnt ) );
+   assert ( countFriday13 ( makeDate ( 2000,  2, 29 ), makeDate ( 2000,  2, 29 ), &cnt )
+            && cnt == 0LL );
+   x = makeDate ( 2025, 6, 12 );
+   assert ( prevFriday13 ( &x )
+            && equalDate ( x, makeDate ( 2024, 12, 13 ) ) );
+   x = makeDate ( 2025, 6, 12 );
+   assert ( nextFriday13 ( &x )
+            && equalDate ( x, makeDate ( 2025, 6, 13 ) ) );
+   x = makeDate ( 2025, 6, 13 );
+   assert ( prevFriday13 ( &x )
+            && equalDate ( x, makeDate ( 2024, 12, 13 ) ) );
+   x = makeDate ( 2025, 6, 13 );
+   assert ( nextFriday13 ( &x )
+            && equalDate ( x, makeDate ( 2026, 2, 13 ) ) );
+   x = makeDate ( 2025, 6, 14 );
+   assert ( prevFriday13 ( &x )
+            && equalDate ( x, makeDate ( 2025, 6, 13 ) ) );
+   x = makeDate ( 2025, 6, 14 );
+   assert ( nextFriday13 ( &x )
+            && equalDate ( x, makeDate ( 2026, 2, 13 ) ) );
+   x = makeDate ( 2025, 2, 29 );
+   assert ( ! prevFriday13 ( &x ) );
+   x = makeDate ( 2025, 2, 29 );
+   assert ( ! nextFriday13 ( &x ) );
+   x = makeDate ( 1900, 3, 18 );
+   assert ( ! prevFriday13 ( &x ) );
+   x = makeDate ( 1900, 3, 18 );
+   assert ( nextFriday13 ( &x )
+            && equalDate ( x, makeDate ( 1900, 4, 13 ) ) );
+  return EXIT_SUCCESS;
+}
+#endif /* __PROGTEST__ */
