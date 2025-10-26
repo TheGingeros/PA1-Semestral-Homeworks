@@ -20,10 +20,8 @@ bool readInput(int * len1, int * len2, char * mode, int * goalLen)
     return true;      
 }
 
-void findSolutionPrint(int a, int b, int c)
-{}
 // Finding solution for a*x + b*y = c
-void findSolution(int a, int b, int c)
+void findSolution(int a, int b, int c, char mode)
 {
     int solutions = 0;
 
@@ -32,7 +30,11 @@ void findSolution(int a, int b, int c)
     {
         int delta = c - (a*x);
         if(delta >= 0 && delta % b == 0)
+        {
+            if(mode == '+')
+                printf("= %d * %d + %d * %d\n", a, x, b, delta/b);
             solutions++;
+        }
     }
 
     if(solutions == 0)
@@ -48,10 +50,7 @@ int main()
     if(!readInput(&len1, &len2, &mode, &goalLen))
         return 0;
 
-    if(mode == '+')
-        findSolutionPrint(len1, len2, goalLen);
-    else
-        findSolution(len1, len2, goalLen);
+    findSolution(len1, len2, goalLen, mode);
 
     return 0;
 }
