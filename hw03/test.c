@@ -113,8 +113,7 @@ bool nextFriday13 ( TDATE * date )
 #ifndef __PROGTEST__
 int main ()
 {
-  assert(isAfter(makeDate(1900, 1, 2), makeDate(1900, 1 ,1)));
-  assert(dateToDays(makeDate(1900, 1, 2)) > dateToDays(makeDate(1900, 1, 1)));
+  assert(compareDates(makeDate(1900, 1, 2), makeDate(1900, 1 ,1)) == -1);
 
   printf("Custom tests passed!.\n");
   printf("====================\n");
