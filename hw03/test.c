@@ -93,7 +93,7 @@ bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
   *cnt = 0;
 
   // If either from or to is invalid or from is later than to, return false
-  if(!validDate(from) || !validDate(to) || isAfter(from, to))
+  if(!validDate(from) || !validDate(to) || compareDates(from, to) == -1)
     return false;
   return true;
 }
