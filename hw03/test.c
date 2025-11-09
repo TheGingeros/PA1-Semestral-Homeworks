@@ -119,16 +119,19 @@ bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
   int currentYear = from.m_Year, currentMonth = from.m_Month;
 
   // If the 13th of the month already happened, just move to the next month
-  if(from.m_Day > 13) increaseMonth(&currentMonth, &currentYear);
+  if(from.m_Day > 13) 
+    increaseMonth(&currentMonth, &currentYear);
 
   while(true)
   {
     TDATE temp = makeDate(currentYear, currentMonth, 13);
     //printf("Temp Y:%d | M:%d | D:%d", currentYear, currentMonth, 13);
     // If we are pass the to date, end the loop
-    if(compareDates(temp, to) == -1) break;
+    if(compareDates(temp, to) == -1)
+      break;
     // If we are between from and to and the given day is friday, increase the count
-    if(compareDates(temp, from) <= 0 && dayInWeek(temp) == 5) (*cnt)++;
+    if(compareDates(temp, from) <= 0 && dayInWeek(temp) == 5) 
+      (*cnt)++;
     increaseMonth(&currentMonth, &currentYear);
   }
   //printf("Friday Count: %lld\n", *cnt);
@@ -137,7 +140,9 @@ bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
 
 bool prevFriday13 ( TDATE * date )
 {
-  /* todo */
+  if(!date || !validDate(*date)) return false;
+
+
   return true;
 }
 
