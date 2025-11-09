@@ -86,6 +86,24 @@ int dayInWeek(TDATE date) {
     return (date.m_Year + date.m_Year/4 - date.m_Year/100 + date.m_Year/400 + magic[date.m_Month-1] + date.m_Day) % 7;
 }
 
+void increaseMonth(int *month, int *year)
+{
+  if(++(*month) > 12)
+  {
+    *month = 1;
+    (*year)++;
+  }
+}
+
+void decreaseMonth(int *month, int *year)
+{
+  if(--(*month) < 1)
+  {
+    *month = 12;
+    (*year)--;
+  }
+}
+
 bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
 {
   // Check if cnt is a valid pointer and set it to zero
@@ -95,6 +113,8 @@ bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
   // If either from or to is invalid or from is later than to, return false
   if(!validDate(from) || !validDate(to) || compareDates(from, to) == -1)
     return false;
+
+  
   return true;
 }
 
