@@ -58,36 +58,40 @@ bool validDate(TDATE date)
   && date.m_Day <= daysInMonth;
 }
 
-// Returns true, if date A is after date B
-bool isAfter(TDATE a, TDATE b)
+// Returns 0 if same, -1 if a is after b, 1 if b is after a
+int compareDates(TDATE a, TDATE b)
 {
   if (a.m_Year > b.m_Year)
-    return true;
+    return -1;
   if (a.m_Year < b.m_Year)
-    return false;
+    return 1;
     // years are equal
   if (a.m_Month > b.m_Month)
-    return true;
+    return -1;
   if (a.m_Month < b.m_Month)
-    return false;
+    return 1;
   // months are equal
   if (a.m_Day > b.m_Day)
-      return true;
+      return -1;
+  if (a.m_Day < b.m_Day)
+    return 1;
   // days are equal or before
-  return false;
+  return 0;
 }
 
-// Function to calculate days since an epoch - 1/1/1990
-int dateToDays(TDATE date) {
-    if (date.m_Month < 3) {
-        date.m_Year--;
-        date.m_Month += 12;
-    }
-    return 365 * date.m_Year + date.m_Year / 4 - date.m_Year / 100 + date.m_Year / 400 + (153 * date.m_Month - 457) / 5 + date.m_Day - 306;
+// Function to calculate the day in week based of the given date
+int dayInWeek(TDATE date) {
+    int magic[] = {0,3,2,5,0,3,5,1,4,6,2,4};
+    if (date.m_Month < 3) date.m_Year--;
+    return (date.m_Year + date.m_Year/4 - date.m_Year/100 + date.m_Year/400 + magic[date.m_Month-1] + date.m_Day) % 7;
 }
 
 bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
 {
+  // Check if cnt is a valid pointer and set it to zero
+  if(!cnt) return false;
+  *cnt = 0;
+
   // If either from or to is invalid or from is later than to, return false
   if(!validDate(from) || !validDate(to) || isAfter(from, to))
     return false;
