@@ -75,17 +75,18 @@ int compareDates(TDATE a, TDATE b)
       return -1;
   if (a.m_Day < b.m_Day)
     return 1;
-  // days are equal or before
+  // days are equal
   return 0;
 }
 
 // Function to calculate the day in week based of the given date
 int dayInWeek(TDATE date) {
-    int magic[] = {0,3,2,5,0,3,5,1,4,6,2,4};
+    static const int magic[] = {0,3,2,5,0,3,5,1,4,6,2,4};
     if (date.m_Month < 3) date.m_Year--;
     return (date.m_Year + date.m_Year/4 - date.m_Year/100 + date.m_Year/400 + magic[date.m_Month-1] + date.m_Day) % 7;
 }
 
+// Func to help increase month when the last month is reached
 void increaseMonth(int *month, int *year)
 {
   if(++(*month) > 12)
@@ -95,6 +96,7 @@ void increaseMonth(int *month, int *year)
   }
 }
 
+// Func to help decrease month when the first month is reached
 void decreaseMonth(int *month, int *year)
 {
   if(--(*month) < 1)
@@ -114,7 +116,22 @@ bool countFriday13 ( TDATE from, TDATE to, long long int * cnt )
   if(!validDate(from) || !validDate(to) || compareDates(from, to) == -1)
     return false;
 
-  
+  int currentYear = from.m_Year, currentMonth = from.m_Month;
+
+  // If the 13th of the month already happened, just move to the next month
+  if(from.m_Day > 13) increaseMonth(&currentMonth, &currentYear);
+
+  while(true)
+  {
+    TDATE temp = makeDate(currentYear, currentMonth, 13);
+    //printf("Temp Y:%d | M:%d | D:%d", currentYear, currentMonth, 13);
+    // If we are pass the to date, end the loop
+    if(compareDates(temp, to) == -1) break;
+    // If we are between from and to and the given day is friday, increase the count
+    if(compareDates(temp, from) <= 0 && dayInWeek(temp) == 5) (*cnt)++;
+    increaseMonth(&currentMonth, &currentYear);
+  }
+  //printf("Friday Count: %lld\n", *cnt);
   return true;
 }
 
@@ -133,7 +150,13 @@ bool nextFriday13 ( TDATE * date )
 #ifndef __PROGTEST__
 int main ()
 {
+  // compareDates tests
   assert(compareDates(makeDate(1900, 1, 2), makeDate(1900, 1 ,1)) == -1);
+  assert(compareDates(makeDate(1900, 1, 2), makeDate(1900, 1 ,2)) == 0);
+  assert(compareDates(makeDate(1900, 1, 1), makeDate(1900, 1 ,2)) == 1);
+
+  // dayInWeek tests
+  assert(dayInWeek(makeDate(2025, 11, 9)) == 0);
 
   printf("Custom tests passed!.\n");
   printf("====================\n");
