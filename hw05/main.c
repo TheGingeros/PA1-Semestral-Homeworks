@@ -93,7 +93,7 @@ void createNewLicensePlate(CDataSet * dataSet, const char * licenseID)
     newLicensePlate->m_recordsData = NULL;
     newLicensePlate->m_recordsCount = 0;
     newLicensePlate->m_recordsCapacity = 1;
-    newLicensePlate->m_recordsCapacity = (CRecord*)malloc(newLicensePlate->m_recordsCapacity * sizeof(CRecord*));
+    newLicensePlate->m_recordsData = (CRecord*)malloc(newLicensePlate->m_recordsCapacity * sizeof(CRecord*));
 
     dataSet->m_count++;
 }
@@ -135,7 +135,7 @@ bool readInput(CDataSet * dataSet)
     // While loop for loading each record
     while(true)
     {
-        if(scanf("&d: %1000s %3s %d %d:%d", &cameraID, licenseID, month, &day, &hour, &min) != 6)
+        if(scanf("%d: %1000s %3s %d %d:%d", &cameraID, licenseID, month, &day, &hour, &min) != 6)
         {
             printf("Nespravny vstup.\n");
             // !!! FREE DATA !!!
@@ -164,6 +164,21 @@ bool readInput(CDataSet * dataSet)
 
         addRecord(&dataSet->m_data[lpIndex], cameraID, timeStamp);
 
+        char delimiter;
+        if(scanf("%c", &delimiter) != 1)
+        {
+            printf("Nespravny vstup.\n");
+            // !!! FREE DATA !!!
+            return false;
+        }
+        if(delimiter == '}') break;
+        if(delimiter != ',')
+        {
+            printf("Nespravny vstup.\n");
+            // !!! FREE DATA !!!
+            return false;
+        }
+
     }
     return true;
 }
@@ -177,6 +192,7 @@ int main(void)
     printf("Data z kamer:\n");
     // Read input, if false, end the program
     if(!readInput(&data)) return 0;
+    printf("Read Input passed!\n");
     // Parse input
     // Handle requests
     return 0;
