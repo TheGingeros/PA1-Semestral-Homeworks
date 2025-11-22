@@ -60,9 +60,15 @@ long long toTimestamp(int month, int day, int hour, int min)
     return (total_days * 1440LL) + (hour * 60) + min;
 }
 
-bool readInput(CLicensePlate * data)
+bool readInput(CLicensePlate ** data)
 {
-
+    // Check the initial opening bracket
+    char openingBracket;
+    if(scanf("%c", &openingBracket) != 1 || openingBracket != '{')
+    {
+        printf("Nespravny vstup.\n");
+        return false;
+    }
     return true;
 }
 
@@ -74,7 +80,7 @@ int main(void)
     // Print the text for requesting the input data and read it
     printf("Data z kamer:\n");
     // Read input, if false, end the program
-    if(!readInput(data)) return 0;
+    if(!readInput(&data)) return 0;
     // Parse input
     // Handle requests
     return 0;
