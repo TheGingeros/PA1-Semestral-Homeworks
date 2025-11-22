@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <stdlib.h>
 
 // Struct for storing camera records with timestamp and the cameraID
 typedef struct record{
@@ -49,7 +50,7 @@ long long toTimestamp(int month, int day, int hour, int min)
     
     // Number of days before present month
     for (int m = 1; m < month; m++) {
-        days_before += days_in_month(m);
+        days_before += daysInMonth(m);
     }
     
     // Total number of days since the start of the year
