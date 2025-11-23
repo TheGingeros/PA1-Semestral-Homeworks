@@ -23,15 +23,16 @@ typedef struct dataSet{
     size_t m_capacity;
 } CDataSet;
 
+const char* MONTHS[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", 
+                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
 // Function for converting month to a single number
 // Returns -1, is the given month is invalid, or 1-12 based on the given month
 int monthToNumber(const char* month) 
 {
-    const char* months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", 
-                             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     for (int i = 0; i < 12; i++) 
     {
-        if (strcmp(month, months[i]) == 0) 
+        if (strcmp(month, MONTHS[i]) == 0) 
         {
             // Returns the number for the corresponding month (1-12)
             return i + 1;
@@ -39,6 +40,12 @@ int monthToNumber(const char* month)
     }
     // Invalid month
     return -1;
+}
+
+const char* numberToMonth(int monthNum) 
+{
+    if (monthNum >= 1 && monthNum <= 12) return MONTHS[monthNum - 1];
+    return "Err";
 }
 
 // Function to return days in a given month
@@ -67,6 +74,31 @@ long long toTimestamp(int month, int day, int hour, int min)
     
     // Total number of minutes since the start of the year
     return (total_days * 1440LL) + (hour * 60) + min;
+}
+
+// Function to convert timestamp back to the original date
+void timestampToDateTime(long long timeStamp, char * monthStr, int * day, int * hour, int * min)
+{
+    // Minutes from timestamp
+    *min = timeStamp % 60;
+    long long total_hours = timeStamp / 60;
+    
+    // Hour
+    *hour = total_hours % 24;
+    long long total_days = total_hours / 24;
+
+    // Day and Month
+    int month = 1;
+    int days_in_month;
+    while (true) 
+    {
+        days_in_month = daysInMonth(month);
+        if (total_days < days_in_month) break;
+        total_days -= days_in_month;
+        month++;
+    }
+    *day = (int)total_days + 1;
+    strcpy(monthStr, numberToMonth(month));
 }
 
 // Function to find licensePlate in the dataSet, simple O(n) search
@@ -165,6 +197,21 @@ bool readInput(CDataSet * dataSet)
     return true;
 }
 
+void printData(CDataSet * data)
+{
+    for(size_t i = 0; i < data->m_count; i++)
+    {
+        printf("LicenseID: %s - number of records: %d\n", data->m_data[i].m_ID, (int)data->m_data[i].m_recordsCount);
+        for(size_t j = 0; j < data->m_data[i].m_recordsCount; j++)
+        {
+            char month[4];
+            int day, hour, minute;
+            timestampToDateTime(data->m_data[i].m_recordsData[j].m_timeStamp, month, &day, &hour, &minute);
+            printf("    - CameraID: %d - %s %d %d:%d\n", (int)data->m_data[i].m_recordsData[j].m_cameraID, month, day, hour, minute);
+        }
+    }
+}
+
 int main(void)
 {
     // Array for representing the given data
@@ -180,6 +227,8 @@ int main(void)
         return 0;
     }
     printf("Read Input passed!\n");
+
+    printData(&data);
     // Parse input
     // Handle requests
     return 0;
