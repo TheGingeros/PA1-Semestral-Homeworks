@@ -214,11 +214,11 @@ bool readInput(CDataSet * dataSet)
     // While loop for loading each record
     while(true)
     {
-        if(scanf(" %d : %1000s %3s %d %d : %d ", &cameraID, licenseID, month, &day, &hour, &min) != 6) return false;
+        if(scanf(" %d : %1000s %3s %d %d : %d", &cameraID, licenseID, month, &day, &hour, &min) != 6) return false;
         // printf("reading of another record passed\n");
         // Check if the loaded data is valid
         int monthNumber = monthToNumber(month);
-        if(cameraID <= 0 || strlen(licenseID) == 0 || monthNumber == -1
+        if(strlen(licenseID) == 0 || monthNumber == -1
             || day < 1
             || day > daysInMonth(monthNumber)
             || hour < 0
@@ -340,6 +340,7 @@ void processRequest(CDataSet * data, const char * licenseID, long long searchTim
         printf("> Presne: ");
         printRecordBlock(searchTime, foundPlate->m_recordsData, firstIndex, lastIndex);
         printf("\n");
+        return;
         
     }
     if (targetIndex > 0)
