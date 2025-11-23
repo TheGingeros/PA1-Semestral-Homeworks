@@ -439,8 +439,8 @@ int main(void)
         freeDataSet(&data);
         return 0;
     }
-    printf("Read Input passed!\n");
-    printData(&data);
+    // printf("Read Input passed!\n");
+    // printData(&data);
 
     // Sort the input for easier lookup
     sortData(&data);
