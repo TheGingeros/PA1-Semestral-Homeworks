@@ -101,6 +101,19 @@ void timestampToDateTime(long long timeStamp, char * monthStr, int * day, int * 
     strcpy(monthStr, numberToMonth(month));
 }
 
+void freeDataSet(CDataSet * data)
+{
+    if (data == NULL || data->m_data == NULL) return;
+    for (size_t i = 0; i < data->m_count; i++)
+    {
+        free(data->m_data[i].m_recordsData);
+    }
+    free(data->m_data);
+    data->m_data = NULL;
+    data->m_count = 0;
+    data->m_capacity = 0;
+}
+
 // Function to find licensePlate in the dataSet, simple O(n) search
 int findLicensePlate(CDataSet * dataSet, const char * licenseID)
 {
@@ -125,8 +138,7 @@ int createNewLicensePlate(CDataSet * dataSet, const char * licenseID)
     strcpy(newLicensePlate->m_ID, licenseID);
     newLicensePlate->m_recordsData = NULL;
     newLicensePlate->m_recordsCount = 0;
-    newLicensePlate->m_recordsCapacity = 1;
-    newLicensePlate->m_recordsData = (CRecord*)malloc(newLicensePlate->m_recordsCapacity * sizeof(CRecord));
+    newLicensePlate->m_recordsCapacity = 0;
 
     dataSet->m_count++;
     return (int)newIndex;
@@ -134,6 +146,11 @@ int createNewLicensePlate(CDataSet * dataSet, const char * licenseID)
 
 void addRecord(CLicensePlate * licensePlate, int cameraID, long long timeStamp)
 {
+    if(licensePlate->m_recordsCapacity == 0)
+    {
+       licensePlate->m_recordsCapacity++;
+       licensePlate->m_recordsData = (CRecord*)malloc(licensePlate->m_recordsCapacity * sizeof(CRecord)); 
+    }
     if(licensePlate->m_recordsCount >= licensePlate->m_recordsCapacity)
     {
         licensePlate->m_recordsCapacity *=2;
@@ -149,7 +166,7 @@ bool readInput(CDataSet * dataSet)
     // Check the initial opening bracket
     char openingBracket;
     if(scanf(" %c", &openingBracket) != 1 || openingBracket != '{') return false;
-    printf("opening bracket passed\n");
+    // printf("opening bracket passed\n");
     // Storage variables
     dataSet->m_count = 0; // elements inside array
     dataSet->m_capacity = 10; // initial capacity for the array
@@ -162,12 +179,12 @@ bool readInput(CDataSet * dataSet)
     char licenseID[1001];
     char month[4];
     int day, hour, min;
-    printf("allocating of dataSet passed\n");
+    // printf("allocating of dataSet passed\n");
     // While loop for loading each record
     while(true)
     {
         if(scanf(" %d : %1000s %3s %d %d : %d ", &cameraID, licenseID, month, &day, &hour, &min) != 6) return false;
-        printf("reading of another record passed\n");
+        // printf("reading of another record passed\n");
         // Check if the loaded data is valid
         int monthNumber = monthToNumber(month);
         if(cameraID <= 0 || strlen(licenseID) == 0 || monthNumber == -1
@@ -178,7 +195,7 @@ bool readInput(CDataSet * dataSet)
             || min < 0
             || min > 59)
             return false;
-        printf("record had valid data\n");
+        // printf("record had valid data\n");
         // Handle the input
         long long timeStamp = toTimestamp(monthNumber, day, hour, min);
 
@@ -189,13 +206,13 @@ bool readInput(CDataSet * dataSet)
 
         char delimiter;
         if(scanf(" %c", &delimiter) != 1) return false;
-        printf("delimiter loaded\n");
+        // printf("delimiter loaded\n");
         if(delimiter == '}') break;
         if(delimiter != ',') return false;
 
     }
     return true;
-}
+}   
 
 void printData(CDataSet * data)
 {
@@ -220,16 +237,17 @@ int main(void)
     // Print the text for requesting the input data and read it
     printf("Data z kamer:\n");
     // Read input, if false, end the program
+    // Input is parsed into the dataSet structure
     if(!readInput(&data))
     {
-        printf("Nespravy vstup.\n");
-        // !!! FREE DATA!!!
+        printf("Nespravny vstup.\n");
+        freeDataSet(&data);
         return 0;
     }
     printf("Read Input passed!\n");
 
     printData(&data);
-    // Parse input
     // Handle requests
+    freeDataSet(&data);
     return 0;
 }
