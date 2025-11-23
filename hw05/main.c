@@ -5,7 +5,7 @@
 
 // Struct for storing camera records with timestamp and the cameraID
 typedef struct record{
-    size_t m_timeStamp;
+    long long m_timeStamp;
     size_t m_cameraID;
 } CRecord;
 
@@ -114,6 +114,37 @@ void freeDataSet(CDataSet * data)
     data->m_capacity = 0;
 }
 
+int compareLicensePlates(const void * a, const void * b)
+{
+    const CLicensePlate * lpA = (const CLicensePlate *)a;
+    const CLicensePlate * lpB = (const CLicensePlate *)b;
+    return strcmp(lpA->m_ID, lpB->m_ID);
+}
+
+int compareKeyToLicensePlate(const void * key, const void * element)
+{
+    const char * plate = (const char *)key;
+    const CLicensePlate * lp = (const CLicensePlate *)element;
+    return strcmp(plate, lp->m_ID);
+}
+
+int compareRecordsByTime(const void * a, const void * b)
+{
+    const CRecord * recA = (const CRecord *)a;
+    const CRecord * recB = (const CRecord *)b;
+    
+    if (recA->m_timeStamp < recB->m_timeStamp) return -1;
+    if (recA->m_timeStamp > recB->m_timeStamp) return 1;
+    return 0;
+}
+
+int compareCameraIDs(const void * a, const void * b)
+{
+    const int * idA = (const int *)a;
+    const int * idB = (const int *)b;
+    return (*idA) - (*idB);
+}
+
 // Function to find licensePlate in the dataSet, simple O(n) search
 int findLicensePlate(CDataSet * dataSet, const char * licenseID)
 {
@@ -214,6 +245,170 @@ bool readInput(CDataSet * dataSet)
     return true;
 }   
 
+void sortData(CDataSet *data)
+{
+    // Sort the lincesePlates based on their name
+    qsort(data->m_data, data->m_count, sizeof(CLicensePlate), compareLicensePlates);
+
+    // Sort all records for each licensePlate
+    for (size_t i = 0; i < data->m_count; i++)
+    {
+        qsort(data->m_data[i].m_recordsData, data->m_data[i].m_recordsCount, sizeof(CRecord), compareRecordsByTime);
+    }
+}
+
+// Function to find the nearest previous and next record times
+// Returns the first index >= searchTime or size of the array if none found
+int findLowerBoundIndex(const CLicensePlate * licenseID, long long searchTime)
+{
+    int low = 0;
+    int high = (int)licenseID->m_recordsCount - 1;
+    int targetIndex = (int)licenseID->m_recordsCount; 
+    
+    while (low <= high) 
+    {
+        int mid = low + (high - low) / 2;
+        // Looking for the first element that is NOT LESS than searchTime
+        if ((long long)licenseID->m_recordsData[mid].m_timeStamp >= searchTime) 
+        {
+            targetIndex = mid;
+            high = mid - 1;
+        } 
+        else 
+        {
+            low = mid + 1;
+        }
+    }
+    return targetIndex;
+}
+
+void printRecordBlock(long long timeStamp, const CRecord * records, int startIndex, int endIndex)
+{
+    int numRecords = endIndex - startIndex + 1;
+    if (numRecords <= 0) return;
+
+    // Prepare and sort camera IDs - ngl, solid pain
+    int * camera_ids = (int*)malloc(numRecords * sizeof(int));
+    for (int i = 0; i < numRecords; i++) 
+        camera_ids[i] = (int)records[startIndex + i].m_cameraID;
+    
+    qsort(camera_ids, numRecords, sizeof(int), compareCameraIDs);
+
+    // Convert timestamp to date/time format
+    char monthStr[4];
+    int day, hour, min;
+    timestampToDateTime(timeStamp, monthStr, &day, &hour, &min);
+
+    // Print
+    printf("%s %d %02d:%02d, %dx [", monthStr, day, hour, min, numRecords);
+    for (int i = 0; i < numRecords; i++)
+        printf("%d%s", camera_ids[i], (i == numRecords - 1) ? "" : ", ");
+    printf("]");
+
+    free(camera_ids);
+}
+
+void processRequest(CDataSet * data, const char * licenseID, long long searchTime)
+{
+    CLicensePlate * foundPlate = (CLicensePlate *)bsearch(
+        licenseID, 
+        data->m_data, 
+        data->m_count, 
+        sizeof(CLicensePlate), 
+        compareKeyToLicensePlate
+    );
+
+    if(foundPlate == NULL)
+    {
+        printf("> Automobil nenalezen.\n");
+        return;
+    }
+
+    int targetIndex = findLowerBoundIndex(foundPlate, searchTime);
+    long long prevTime = -1;
+    long long nextTime = -1;
+
+    // We found the exact match
+    if(targetIndex < (int)foundPlate->m_recordsCount && foundPlate->m_recordsData[targetIndex].m_timeStamp == searchTime)
+    {
+        // Find all the timestamps with the same searchtime and get their first and last index
+        int firstIndex = targetIndex;
+        int lastIndex = targetIndex;
+        while(lastIndex + 1 < (int)foundPlate->m_recordsCount && foundPlate->m_recordsData[lastIndex + 1].m_timeStamp == searchTime)
+            lastIndex++;
+        
+        printf("> Presne: ");
+        printRecordBlock(searchTime, foundPlate->m_recordsData, firstIndex, lastIndex);
+        printf("\n");
+        
+    }
+    if (targetIndex > 0)
+        prevTime = foundPlate->m_recordsData[targetIndex - 1].m_timeStamp;
+    
+    if (targetIndex < (int)foundPlate->m_recordsCount)
+        nextTime = foundPlate->m_recordsData[targetIndex].m_timeStamp;
+
+    printf("> Predchazejici: ");
+    if (prevTime != -1)
+    {
+        int startIndex = targetIndex - 1;
+        while (startIndex >= 0 && (long long)foundPlate->m_recordsData[startIndex].m_timeStamp == prevTime)
+            startIndex--;
+
+        printRecordBlock(prevTime, foundPlate->m_recordsData, startIndex + 1, targetIndex - 1);
+        printf("\n");
+    }
+    else
+        printf("N/A\n");
+
+    printf("> Pozdejsi: ");
+    if (nextTime != -1)
+    {
+        int startIndex = targetIndex;
+        int endIndex = targetIndex;
+        while (endIndex + 1 < (int)foundPlate->m_recordsCount && (long long)foundPlate->m_recordsData[endIndex + 1].m_timeStamp == nextTime)
+            endIndex++;
+
+        printRecordBlock(nextTime, foundPlate->m_recordsData, startIndex, endIndex);
+        printf("\n");
+    }
+    else
+        printf("N/A\n");
+    
+    
+}
+
+bool handleLookUp(CDataSet * data)
+{
+    char licenseID[1001];
+    char month[4];
+    int day, hour, min;
+    while(true)
+    {
+        int input = scanf(" %1000s %3s %d %d : %d ", licenseID, month, &day, &hour, &min);
+        // If we reach the end of input, simply break the loop and return trues
+        if(input == EOF) break;
+
+        // If we have wrong amount of data, return false
+        if(input != 5) return false;
+
+        // Validate input, if invalid, return false
+        int monthNumber = monthToNumber(month);
+        if(strlen(licenseID) == 0 || monthNumber == -1
+            || day < 1
+            || day > daysInMonth(monthNumber)
+            || hour < 0
+            || hour > 23
+            || min < 0
+            || min > 59)
+            return false;
+
+        long long searchTime = toTimestamp(monthNumber, day, hour, min);
+        processRequest(data, licenseID, searchTime);
+    }
+    return true;
+}
+
 void printData(CDataSet * data)
 {
     for(size_t i = 0; i < data->m_count; i++)
@@ -245,9 +440,18 @@ int main(void)
         return 0;
     }
     printf("Read Input passed!\n");
-
     printData(&data);
+
+    // Sort the input for easier lookup
+    sortData(&data);
     // Handle requests
+    printf("Hledani:\n");
+    if(!handleLookUp(&data))
+    {
+        printf("Nespravny vstup.\n");
+        freeDataSet(&data);
+        return 0;
+    }
     freeDataSet(&data);
     return 0;
 }
