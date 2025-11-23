@@ -80,7 +80,7 @@ int findLicensePlate(CDataSet * dataSet, const char * licenseID)
 }
 
 // Function to add new License plate to the dataSet and initial its attributes
-void createNewLicensePlate(CDataSet * dataSet, const char * licenseID)
+int createNewLicensePlate(CDataSet * dataSet, const char * licenseID)
 {
     if(dataSet->m_count >= dataSet->m_capacity)
     {
@@ -88,14 +88,16 @@ void createNewLicensePlate(CDataSet * dataSet, const char * licenseID)
         dataSet->m_data = (CLicensePlate*)realloc(dataSet->m_data, dataSet->m_capacity * sizeof(CLicensePlate));
     }
 
+    size_t newIndex = dataSet->m_count;
     CLicensePlate * newLicensePlate = &dataSet->m_data[dataSet->m_count];
     strcpy(newLicensePlate->m_ID, licenseID);
     newLicensePlate->m_recordsData = NULL;
     newLicensePlate->m_recordsCount = 0;
     newLicensePlate->m_recordsCapacity = 1;
-    newLicensePlate->m_recordsData = (CRecord*)malloc(newLicensePlate->m_recordsCapacity * sizeof(CRecord*));
+    newLicensePlate->m_recordsData = (CRecord*)malloc(newLicensePlate->m_recordsCapacity * sizeof(CRecord));
 
     dataSet->m_count++;
+    return (int)newIndex;
 }
 
 void addRecord(CLicensePlate * licensePlate, int cameraID, long long timeStamp)
@@ -103,7 +105,7 @@ void addRecord(CLicensePlate * licensePlate, int cameraID, long long timeStamp)
     if(licensePlate->m_recordsCount >= licensePlate->m_recordsCapacity)
     {
         licensePlate->m_recordsCapacity *=2;
-        licensePlate->m_recordsData = (CRecord*)realloc(licensePlate->m_recordsData, licensePlate->m_recordsCapacity * sizeof(CRecord*));    
+        licensePlate->m_recordsData = (CRecord*)realloc(licensePlate->m_recordsData, licensePlate->m_recordsCapacity * sizeof(CRecord));    
     }
     licensePlate->m_recordsData[licensePlate->m_recordsCount].m_cameraID = cameraID;
     licensePlate->m_recordsData[licensePlate->m_recordsCount].m_timeStamp = timeStamp;
@@ -119,6 +121,7 @@ bool readInput(CDataSet * dataSet)
         printf("Nespravny vstup.\n");
         return false;
     }
+    printf("opening bracket passed\n");
     // Storage variables
     dataSet->m_count = 0; // elements inside array
     dataSet->m_capacity = 10; // initial capacity for the array
@@ -131,7 +134,7 @@ bool readInput(CDataSet * dataSet)
     char licenseID[1001];
     char month[4];
     int day, hour, min;
-
+    printf("allocating of dataSet passed\n");
     // While loop for loading each record
     while(true)
     {
@@ -141,6 +144,7 @@ bool readInput(CDataSet * dataSet)
             // !!! FREE DATA !!!
             return false;
         }
+        printf("reading of another record passed\n");
         // Check if the loaded data is valid
         int monthNumber = monthToNumber(month);
         if(cameraID <= 0 || strlen(licenseID) == 0 || monthNumber == -1
@@ -155,12 +159,12 @@ bool readInput(CDataSet * dataSet)
             // !!! FREE DATA !!!
             return false;
         }
-
+        printf("record had valid data\n");
         // Handle the input
         long long timeStamp = toTimestamp(monthNumber, day, hour, min);
 
         int lpIndex = findLicensePlate(dataSet, licenseID);
-        if(lpIndex == -1) createNewLicensePlate(dataSet, licenseID);
+        if(lpIndex == -1) lpIndex = createNewLicensePlate(dataSet, licenseID);
 
         addRecord(&dataSet->m_data[lpIndex], cameraID, timeStamp);
 
@@ -171,6 +175,7 @@ bool readInput(CDataSet * dataSet)
             // !!! FREE DATA !!!
             return false;
         }
+        printf("delimiter loaded\n");
         if(delimiter == '}') break;
         if(delimiter != ',')
         {
