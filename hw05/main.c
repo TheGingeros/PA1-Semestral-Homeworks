@@ -116,11 +116,7 @@ bool readInput(CDataSet * dataSet)
 {
     // Check the initial opening bracket
     char openingBracket;
-    if(scanf("%c", &openingBracket) != 1 || openingBracket != '{')
-    {
-        printf("Nespravny vstup.\n");
-        return false;
-    }
+    if(scanf(" %c", &openingBracket) != 1 || openingBracket != '{') return false;
     printf("opening bracket passed\n");
     // Storage variables
     dataSet->m_count = 0; // elements inside array
@@ -138,12 +134,7 @@ bool readInput(CDataSet * dataSet)
     // While loop for loading each record
     while(true)
     {
-        if(scanf("%d: %1000s %3s %d %d:%d", &cameraID, licenseID, month, &day, &hour, &min) != 6)
-        {
-            printf("Nespravny vstup.\n");
-            // !!! FREE DATA !!!
-            return false;
-        }
+        if(scanf(" %d : %1000s %3s %d %d : %d ", &cameraID, licenseID, month, &day, &hour, &min) != 6) return false;
         printf("reading of another record passed\n");
         // Check if the loaded data is valid
         int monthNumber = monthToNumber(month);
@@ -154,11 +145,7 @@ bool readInput(CDataSet * dataSet)
             || hour > 23
             || min < 0
             || min > 59)
-        {
-            printf("Nespravny vstup.\n");
-            // !!! FREE DATA !!!
             return false;
-        }
         printf("record had valid data\n");
         // Handle the input
         long long timeStamp = toTimestamp(monthNumber, day, hour, min);
@@ -169,20 +156,10 @@ bool readInput(CDataSet * dataSet)
         addRecord(&dataSet->m_data[lpIndex], cameraID, timeStamp);
 
         char delimiter;
-        if(scanf("%c", &delimiter) != 1)
-        {
-            printf("Nespravny vstup.\n");
-            // !!! FREE DATA !!!
-            return false;
-        }
+        if(scanf(" %c", &delimiter) != 1) return false;
         printf("delimiter loaded\n");
         if(delimiter == '}') break;
-        if(delimiter != ',')
-        {
-            printf("Nespravny vstup.\n");
-            // !!! FREE DATA !!!
-            return false;
-        }
+        if(delimiter != ',') return false;
 
     }
     return true;
@@ -196,7 +173,12 @@ int main(void)
     // Print the text for requesting the input data and read it
     printf("Data z kamer:\n");
     // Read input, if false, end the program
-    if(!readInput(&data)) return 0;
+    if(!readInput(&data))
+    {
+        printf("Nespravy vstup.\n");
+        // !!! FREE DATA!!!
+        return 0;
+    }
     printf("Read Input passed!\n");
     // Parse input
     // Handle requests
